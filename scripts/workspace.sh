@@ -6,7 +6,7 @@ KILL=()
 
 case "$MODE" in
   setup)
-    APPS=("Notes" "Safari" "Messages" "Signal" "Microsoft Teams" "Rex Beta" "Mail" "Microsoft Outlook" "Calendar" "Grok Bot")
+    APPS=("Notes" "Safari" "Messages" "Signal" "Microsoft Teams" "Rex" "Mail" "Microsoft Outlook" "Calendar" "Grok Bot")
     ;;
   meeting)
     APPS=("Safari" "Microsoft Teams" "OBS")
