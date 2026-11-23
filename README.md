@@ -144,7 +144,7 @@ Brewfile), and only download from the developer's website as a last resort (list
 
 These aren't on Homebrew or the App Store:
 
-- **Rex**: terminal (beta, moving to Homebrew after the beta)
+- **Rex**: terminal (download from the developer; no Homebrew cask yet)
 - **IPMIView**: Supermicro server management
 - **Parallels Toolbox**: comes with Parallels
 

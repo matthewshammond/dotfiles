@@ -518,7 +518,7 @@ dock_apps=(
   "/System/Applications/Messages.app"                       # desktop 3
   "/Applications/Signal.app"
   "/Applications/Microsoft Teams.app"
-  "/Applications/Rex.app|/Applications/Rex Beta.app"        # desktop 5
+  "/Applications/Rex.app"                                   # desktop 5
   "/System/Applications/Mail.app"                           # desktop 6
   "/Applications/Microsoft Outlook.app"
   "/System/Applications/Calendar.app"                       # desktop 7

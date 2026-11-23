@@ -163,6 +163,6 @@ mas "Xcode", id: 497799835                             # Uplink iOS app (~15 GB)
 # =============================================================================
 # Downloaded from the developer's website (not installable from here)
 # =============================================================================
-#   Rex            - beta; moves to Homebrew once it's out of beta
+#   Rex            - terminal; no Homebrew cask yet (brew "rex" is an unrelated tool)
 #   IPMIView       - Supermicro server management
 #   Parallels Toolbox - comes with Parallels
