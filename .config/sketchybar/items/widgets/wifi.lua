@@ -128,6 +128,20 @@ local ip = sbar.add("item", {
 	},
 })
 
+local public_ip = sbar.add("item", {
+	position = "popup." .. wifi_bracket.name,
+	icon = {
+		align = "left",
+		string = "Public IP:",
+		width = popup_width / 2,
+	},
+	label = {
+		string = "???.???.???.???",
+		width = popup_width / 2,
+		align = "right",
+	},
+})
+
 local mask = sbar.add("item", {
 	position = "popup." .. wifi_bracket.name,
 	icon = {
@@ -227,8 +241,30 @@ end
 
 local wifi_popup = popup.controller(wifi_bracket)
 
+-- Public IP needs an external lookup; cache it so repeated hovers don't spam it.
+local public_ip_cache = { value = nil, fetched_at = 0 }
+local PUBLIC_IP_TTL = 60
+
+local function update_public_ip()
+	if public_ip_cache.value and os.time() - public_ip_cache.fetched_at < PUBLIC_IP_TTL then
+		public_ip:set({ label = public_ip_cache.value })
+		return
+	end
+	sbar.exec("curl -s --max-time 3 https://ifconfig.me", function(result)
+		result = trim(result)
+		if result:match("^[%x%.:]+$") then
+			public_ip_cache.value = result
+			public_ip_cache.fetched_at = os.time()
+			public_ip:set({ label = result })
+		else
+			public_ip:set({ label = "—" })
+		end
+	end)
+end
+
 local function show_details()
 	wifi_popup.keep()
+	update_public_ip()
 	sbar.exec("ipconfig getifaddr en0", function(ip_result)
 		ip_result = trim(ip_result)
 		local connected = ip_result ~= ""
@@ -269,5 +305,6 @@ end
 ssid:subscribe("mouse.clicked", copy_label_to_clipboard)
 hostname:subscribe("mouse.clicked", copy_label_to_clipboard)
 ip:subscribe("mouse.clicked", copy_label_to_clipboard)
+public_ip:subscribe("mouse.clicked", copy_label_to_clipboard)
 mask:subscribe("mouse.clicked", copy_label_to_clipboard)
 router:subscribe("mouse.clicked", copy_label_to_clipboard)
