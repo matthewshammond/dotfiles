@@ -14,8 +14,15 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
+ZPLUGINS="$HOME/.local/share/zsh-plugins"
+
 typeset -U path
 path=("$HOME/.local/bin" "$HOME/bin" $path)
+# Neovim from the release tarball (the Neovim gist links it into /usr/local/bin)
+for d in /opt/nvim/bin /opt/nvim-linux-x86_64/bin /opt/nvim-linux-arm64/bin; do
+  [[ -d $d ]] && path+=("$d")
+done
+unset d
 
 if (( $+commands[nvim] )); then
   export EDITOR=nvim
@@ -23,6 +30,7 @@ else
   export EDITOR=vim
 fi
 export VISUAL=$EDITOR
+export LS_COLORS='di=1;36:ln=1;35:so=1;32:pi=1;33:ex=1;31:bd=34;46:cd=34;43:su=30;41:sg=30;46:tw=30;42:ow=34;43'
 
 # History
 HISTFILE=$HOME/.zsh_history
@@ -38,29 +46,6 @@ zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
-# Vi mode, jj to leave insert mode (same as zsh-vi-mode on the Mac)
-bindkey -v
-KEYTIMEOUT=20
-bindkey -M viins 'jj' vi-cmd-mode
-bindkey -M viins '^?' backward-delete-char
-bindkey -M viins '^H' backward-delete-char
-bindkey -M viins '^W' backward-kill-word
-bindkey -M viins '^U' backward-kill-line
-bindkey -M viins '^A' beginning-of-line
-bindkey -M viins '^E' end-of-line
-bindkey -M viins '^R' history-incremental-search-backward
-bindkey -M vicmd '/' history-incremental-search-backward
-autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
-zle -N up-line-or-beginning-search
-zle -N down-line-or-beginning-search
-for keymap in viins vicmd; do
-  bindkey -M $keymap '^[[A' up-line-or-beginning-search
-  bindkey -M $keymap '^[OA' up-line-or-beginning-search
-  bindkey -M $keymap '^[[B' down-line-or-beginning-search
-  bindkey -M $keymap '^[OB' down-line-or-beginning-search
-done
-unset keymap
-
 # Aliases
 alias ls='ls --color=auto'
 alias ll='ls -alFh'
@@ -70,12 +55,77 @@ alias ..='cd ..'
 alias ...='cd ../..'
 alias vim="$EDITOR"
 
-# Aliases the host already had for bash (Ubuntu/Debian convention)
+# `sudo vim` opens nvim
+sudo() {
+  if [[ $1 == vim ]]; then
+    shift
+    command sudo "$EDITOR" "$@"
+  else
+    command sudo "$@"
+  fi
+}
+
+# Aliases the host already had: Ubuntu/Debian's bash file, a dotfiles checkout
 [[ -f ~/.bash_aliases ]] && source ~/.bash_aliases
+[[ -f ~/.dotfiles/aliases.zsh ]] && source ~/.dotfiles/aliases.zsh
+
+# autojump (j <dir>), if the distro package is installed
+for f in /usr/share/autojump/autojump.zsh /etc/profile.d/autojump.zsh; do
+  [[ -f $f ]] && { source "$f"; break; }
+done
+
+# Keys that zsh-vi-mode would otherwise reset: run after it sets up its keymaps
+_server_keys() {
+  autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+  zle -N up-line-or-beginning-search
+  zle -N down-line-or-beginning-search
+  local km
+  for km in viins vicmd; do
+    bindkey -M $km '^[[A' up-line-or-beginning-search
+    bindkey -M $km '^[OA' up-line-or-beginning-search
+    bindkey -M $km '^[[B' down-line-or-beginning-search
+    bindkey -M $km '^[OB' down-line-or-beginning-search
+  done
+  bindkey -M viins '^R' history-incremental-search-backward
+
+  # fzf: Ctrl-R, Ctrl-T, Alt-C (overrides the ^R above when present)
+  local f
+  for f in ~/.fzf.zsh \
+           /usr/share/doc/fzf/examples/key-bindings.zsh \
+           /usr/share/fzf/shell/key-bindings.zsh \
+           /usr/share/fzf/key-bindings.zsh; do
+    [[ -f $f ]] && { source "$f"; break; }
+  done
+}
+
+# Vi mode with jj to leave insert mode, same as the Mac
+if [[ -f $ZPLUGINS/zsh-vi-mode/zsh-vi-mode.plugin.zsh ]]; then
+  ZVM_VI_INSERT_ESCAPE_BINDKEY=jj
+  ZVM_VI_VISUAL_ESCAPE_BINDKEY=jj
+  ZVM_INIT_MODE=sourcing
+  zvm_after_init() { _server_keys }
+  source "$ZPLUGINS/zsh-vi-mode/zsh-vi-mode.plugin.zsh"
+else
+  bindkey -v
+  KEYTIMEOUT=20
+  bindkey -M viins 'jj' vi-cmd-mode
+  bindkey -M viins '^?' backward-delete-char
+  bindkey -M viins '^H' backward-delete-char
+  bindkey -M viins '^W' backward-kill-word
+  _server_keys
+fi
 
 # Powerlevel10k
 source ~/.local/share/powerlevel10k/powerlevel10k.zsh-theme
 [[ -f ~/.p10k.zsh ]] && source ~/.p10k.zsh
 
+# Grey suggestion from history as you type (right arrow or End accepts it)
+[[ -f $ZPLUGINS/zsh-autosuggestions/zsh-autosuggestions.zsh ]] \
+  && source "$ZPLUGINS/zsh-autosuggestions/zsh-autosuggestions.zsh"
+
 # Per-host additions, never touched by the installer
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+
+# Syntax highlighting must load last
+[[ -f $ZPLUGINS/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] \
+  && source "$ZPLUGINS/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
