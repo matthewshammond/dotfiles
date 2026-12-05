@@ -81,7 +81,6 @@ brew "ykman"                                           # YubiKey manager
 
 # ---- Window management --------------------------------------------------------
 brew "felixkratz/formulae/sketchybar"                  # Status bar
-brew "jackielii/tap/skhd-zig"                          # Hotkey daemon
 brew "asmvik/formulae/yabai"                           # Tiling window manager
 
 # ---- macOS --------------------------------------------------------------------
@@ -142,6 +141,7 @@ cask "blackhole-2ch"                                   # Virtual audio driver
 cask "displaylink"                                     # DisplayLink driver (Prompter XL monitor)
 cask "elgato-camera-hub"                               # Elgato camera hub (Prompter XL)
 cask "karabiner-elements"                              # Keyboard remapping
+cask "jackielii/tap/skhd-zig"                          # Hotkey daemon (yabai bindings); run `skhd --start-service` after upgrades
 cask "markdown-preview"                                # Markdown previewer (bundled Quick Look extension)
 cask "parallels"                                       # Virtual machines
 cask "sf-symbols"                                      # Apple SF Symbols (sketchybar icons)
