@@ -1,0 +1,81 @@
+# zshrc for Linux servers: Powerlevel10k plus sane defaults, nothing Mac-specific.
+# Installed and updated by the "server zsh" gist (see README). Rerunning the gist
+# overwrites this file: put per-host changes in ~/.zshrc.local instead.
+
+# Fall back to xterm-256color if this host has no terminfo for the terminal
+# (e.g. xterm-rex), otherwise the line editor, less and vim misbehave.
+zmodload zsh/terminfo
+if [[ -z ${terminfo[cup]} ]]; then
+  export TERM=xterm-256color
+fi
+
+# Powerlevel10k instant prompt. Must stay above anything that prints or prompts.
+if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+fi
+
+typeset -U path
+path=("$HOME/.local/bin" "$HOME/bin" $path)
+
+if (( $+commands[nvim] )); then
+  export EDITOR=nvim
+else
+  export EDITOR=vim
+fi
+export VISUAL=$EDITOR
+
+# History
+HISTFILE=$HOME/.zsh_history
+HISTSIZE=50000
+SAVEHIST=50000
+setopt HIST_VERIFY SHARE_HISTORY APPEND_HISTORY
+setopt HIST_EXPIRE_DUPS_FIRST HIST_IGNORE_DUPS HIST_IGNORE_SPACE
+setopt autocd interactive_comments
+
+# Completion
+autoload -Uz compinit && compinit
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
+# Vi mode, jj to leave insert mode (same as zsh-vi-mode on the Mac)
+bindkey -v
+KEYTIMEOUT=20
+bindkey -M viins 'jj' vi-cmd-mode
+bindkey -M viins '^?' backward-delete-char
+bindkey -M viins '^H' backward-delete-char
+bindkey -M viins '^W' backward-kill-word
+bindkey -M viins '^U' backward-kill-line
+bindkey -M viins '^A' beginning-of-line
+bindkey -M viins '^E' end-of-line
+bindkey -M viins '^R' history-incremental-search-backward
+bindkey -M vicmd '/' history-incremental-search-backward
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+for keymap in viins vicmd; do
+  bindkey -M $keymap '^[[A' up-line-or-beginning-search
+  bindkey -M $keymap '^[OA' up-line-or-beginning-search
+  bindkey -M $keymap '^[[B' down-line-or-beginning-search
+  bindkey -M $keymap '^[OB' down-line-or-beginning-search
+done
+unset keymap
+
+# Aliases
+alias ls='ls --color=auto'
+alias ll='ls -alFh'
+alias la='ls -A'
+alias grep='grep --color=auto'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias vim="$EDITOR"
+
+# Aliases the host already had for bash (Ubuntu/Debian convention)
+[[ -f ~/.bash_aliases ]] && source ~/.bash_aliases
+
+# Powerlevel10k
+source ~/.local/share/powerlevel10k/powerlevel10k.zsh-theme
+[[ -f ~/.p10k.zsh ]] && source ~/.p10k.zsh
+
+# Per-host additions, never touched by the installer
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
