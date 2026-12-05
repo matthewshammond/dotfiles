@@ -105,12 +105,12 @@ cask "yubico-authenticator"                            # YubiKey OTP/TOTP codes
 cask "burp-suite"                                      # Web testing proxy (development)
 cask "claude"                                          # Claude desktop app
 cask "claude-code"                                     # Claude Code CLI
-cask "cursor"                                          # AI code editor
 cask "docker-desktop"                                  # Containers
 cask "drawio"                                          # Diagrams (Claude can write .drawio files)
 cask "ghostty"                                         # Quick drop-down terminal (Rex is the main terminal)
 cask "grok-bot"                                        # Grok Bot
 cask "grok-build"                                      # Grok coding agent CLI (grok)
+cask "grok-build-app"                                  # AI code editor (formerly Cursor)
 cask "pgadmin4"                                        # PostgreSQL GUI - incl. Docker DBs on remote servers via SSH tunnel
 cask "rex-app"                                         # Main terminal (Rex; brew "rex" is an unrelated tool)
 cask "rustdesk"                                        # Remote desktop
