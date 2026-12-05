@@ -98,6 +98,20 @@ curl -fsSL "https://gist.githubusercontent.com/matthewshammond/7febd4e8e34ba08bd
   for LazyVim. The other tools come from apt, dnf, pacman, zypper or apk. Works as root or as a user with sudo.
 - Any existing Neovim config is moved to `~/.config/nvim.bak-<date>` first
 
+## 💲 Server prompt only
+
+For Linux servers. This installs zsh and Powerlevel10k, pulls just my `.p10k.zsh` and
+[`server/zshrc`](server/zshrc) from this repo, and makes zsh the login shell:
+
+```sh
+curl -fsSL "https://gist.githubusercontent.com/matthewshammond/7113ac61c37b0874c4be362c8b80c25e/raw" | bash
+```
+
+- Works with apt, dnf, pacman, zypper or apk, as root or as a user with sudo
+- Rerun it to pick up prompt changes. Per-host settings go in `~/.zshrc.local`, which it never touches
+- An existing `~/.zshrc` is moved to `~/.zshrc.pre-p10k` the first time. Bash and `~/.bashrc` are left alone
+- `NO_CHSH=1` installs everything but keeps the current login shell
+
 ## ⚙️ What the installer does
 
 In order:
