@@ -307,6 +307,8 @@ step "Background jobs (launchd)"
 mkdir -p ~/Library/LaunchAgents
 sed "s|/Users/matthammond|$HOME|g" "$dotfiledir/plist/local.reboot.plist" > ~/Library/LaunchAgents/local.reboot.plist
 print_success "Reboot notification (Pushover) runs at each login"
+sed "s|/Users/matthammond|$HOME|g" "$dotfiledir/plist/local.rex-agent-forward.plist" > ~/Library/LaunchAgents/local.rex-agent-forward.plist
+print_success "1Password SSH agent forwarded to Rex host sessions at each login"
 sed "s|/Users/matthammond|$HOME|g" "$dotfiledir/plist/local.cups.plist" | sudo tee /Library/LaunchDaemons/local.cups.plist >/dev/null
 sudo chown root:wheel /Library/LaunchDaemons/local.cups.plist
 sudo chmod 644 /Library/LaunchDaemons/local.cups.plist
