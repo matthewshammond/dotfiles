@@ -180,9 +180,9 @@ wifi_up:subscribe("network_update", function(env)
 	})
 end)
 
-wifi:subscribe({ "wifi_change", "system_woke" }, function(env)
+local function update_status()
 	sbar.exec("ipconfig getifaddr en0", function(ip)
-		local connected = not (ip == "")
+		local connected = not ((ip or ""):gsub("%s", "") == "")
 		wifi:set({
 			icon = {
 				string = connected and icons.wifi.connected or icons.wifi.disconnected,
@@ -190,7 +190,16 @@ wifi:subscribe({ "wifi_change", "system_woke" }, function(env)
 			},
 		})
 	end)
+end
+
+-- wifi_change/system_woke can fire before DHCP has assigned an address, so
+-- re-check shortly after, and poll as a fallback so the icon never sticks.
+wifi:set({ update_freq = 30 })
+wifi:subscribe({ "wifi_change", "system_woke" }, function()
+	update_status()
+	sbar.delay(5, update_status)
 end)
+wifi:subscribe({ "routine", "forced" }, update_status)
 
 -- Subscribe to theme changes to update colors
 wifi_up:subscribe("theme_changed", function()
