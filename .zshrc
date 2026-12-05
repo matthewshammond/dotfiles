@@ -98,6 +98,15 @@ resetcard() {
   gpg --card-status
 }
 
+# Lend the 1Password SSH agent to a Rex host's session (like ssh -A), so git
+# and pam_ssh_agent_auth sudo there ask for Touch ID. Usage: rexagent HOST [SESSION]
+rexagent() {
+  (( $# )) || { print -u2 "usage: rexagent HOST [SESSION]"; return 2; }
+  rex -S "$1" forward ssh-agent \
+    --agent "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" \
+    ${2:+--session "$2"}
+}
+
 # Atuin (shell history sync). Ctrl-R is rebound by fzf after vi-mode init.
 eval "$(atuin init zsh)"
 
