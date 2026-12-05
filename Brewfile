@@ -112,6 +112,7 @@ cask "ghostty"                                         # Quick drop-down termina
 cask "grok-bot"                                        # Grok Bot
 cask "grok-build"                                      # Grok coding agent CLI (grok)
 cask "pgadmin4"                                        # PostgreSQL GUI - incl. Docker DBs on remote servers via SSH tunnel
+cask "rex-app"                                         # Main terminal (Rex; brew "rex" is an unrelated tool)
 cask "rustdesk"                                        # Remote desktop
 
 # ---- Productivity -------------------------------------------------------------
@@ -163,6 +164,5 @@ mas "Xcode", id: 497799835                             # Uplink iOS app (~15 GB)
 # =============================================================================
 # Downloaded from the developer's website (not installable from here)
 # =============================================================================
-#   Rex            - terminal; no Homebrew cask yet (brew "rex" is an unrelated tool)
 #   IPMIView       - Supermicro server management
 #   Parallels Toolbox - comes with Parallels
